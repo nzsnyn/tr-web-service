@@ -3028,7 +3028,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"namaKelas\": \"Kelas A - Algoritma\",\n  \"semester\": 1,\n  \"tahunAjaran\": \"2025/2026\",\n  \"kapasitas\": 30,\n  \"mataKuliahId\": 1,\n  \"dosenId\": 1,\n  \"hari\": \"SENIN\",\n  \"jamMulai\": \"08:00\",\n  \"jamSelesai\": \"09:40\",\n  \"ruangan\": \"Gedung A-101\"\n}",
+                  "raw": "{\n  \"namaKelas\": \"Kelas A - Algoritma\",\n  \"semesterKe\": 1,\n  \"tahunAjaran\": \"2025/2026\",\n  \"kapasitas\": 30,\n  \"mataKuliahId\": 1,\n  \"dosenId\": 1,\n  \"semesterId\": 1,\n  \"hari\": \"SENIN\",\n  \"jamMulai\": \"08:00\",\n  \"jamSelesai\": \"09:40\",\n  \"ruangan\": \"Gedung A-101\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4547,6 +4547,256 @@
                   }
                 ],
                 "method": "GET",
+                "body": {}
+              },
+              "response": [],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "semester (Lifecycle Baru)",
+          "description": "Manajemen siklus hidup semester: PRE_SEMESTER \u2192 AKTIF \u2192 POST_SEMESTER \u2192 SELESAI",
+          "item": [
+            {
+              "id": "sem-001",
+              "name": "Buat Semester Baru (ADMIN)",
+              "request": {
+                "name": "Buat Semester Baru (ADMIN)",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "semester"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"namaSemester\": \"2025/2026 Ganjil\",\n  \"tahunAjaran\": \"2025/2026\",\n  \"semesterKe\": 1,\n  \"tanggalMulai\": \"2025-09-01\",\n  \"tanggalSelesai\": \"2026-01-31\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "id": "sem-002",
+              "name": "List Semua Semester",
+              "request": {
+                "name": "List Semua Semester",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "semester"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "response": [],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "id": "sem-003",
+              "name": "Semester yang Sedang Berjalan (Aktif)",
+              "request": {
+                "name": "Semester yang Sedang Berjalan (Aktif)",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "semester",
+                    "aktif"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "response": [],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "id": "sem-004",
+              "name": "Detail Semester by ID",
+              "request": {
+                "name": "Detail Semester by ID",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "semester",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "1",
+                      "key": "id",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "response": [],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "id": "sem-005",
+              "name": "Transisi Status Semester (ADMIN)",
+              "request": {
+                "name": "Transisi Status Semester (ADMIN)",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "semester",
+                    ":id",
+                    "transisi"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "1",
+                      "key": "id",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PATCH",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"AKTIF\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "id": "sem-006",
+              "name": "Hapus Semester (hanya PRE_SEMESTER, ADMIN)",
+              "request": {
+                "name": "Hapus Semester (hanya PRE_SEMESTER, ADMIN)",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "semester",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "1",
+                      "key": "id",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "DELETE",
                 "body": {}
               },
               "response": [],

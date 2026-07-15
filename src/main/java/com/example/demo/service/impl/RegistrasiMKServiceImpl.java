@@ -56,6 +56,17 @@ public class RegistrasiMKServiceImpl implements RegistrasiMKService {
             throw new BadRequestException("Mahasiswa is already registered in this class");
         }
 
+        // === SEMESTER LIFECYCLE: Hanya boleh registrasi saat PRE_SEMESTER ===
+        if (kelas.getSemesterEntity() != null) {
+            SemesterStatus semStatus = kelas.getSemesterEntity().getStatus();
+            if (semStatus != SemesterStatus.PRE_SEMESTER) {
+                throw new BadRequestException(
+                    "Registrasi MK hanya bisa dilakukan saat semester berstatus PRE_SEMESTER. "
+                    + "Status semester '" + kelas.getSemesterEntity().getNamaSemester() + "': " + semStatus
+                );
+            }
+        }
+
         // === FITUR 2: Validasi Kuota Kelas ===
         long jumlahTerdaftar = registrasiMKRepository.countByKelasId(kelas.getId());
         if (jumlahTerdaftar >= kelas.getKapasitas()) {
@@ -179,6 +190,18 @@ public class RegistrasiMKServiceImpl implements RegistrasiMKService {
     @Override
     public RegistrasiMK updateNilai(Long id, String nilai) {
         RegistrasiMK registration = getRegistrationById(id);
+
+        // === SEMESTER LIFECYCLE: Input nilai hanya boleh saat POST_SEMESTER ===
+        if (registration.getKelas().getSemesterEntity() != null) {
+            SemesterStatus semStatus = registration.getKelas().getSemesterEntity().getStatus();
+            if (semStatus != SemesterStatus.POST_SEMESTER) {
+                throw new BadRequestException(
+                    "Input nilai hanya bisa dilakukan saat semester berstatus POST_SEMESTER. "
+                    + "Status semester '" + registration.getKelas().getSemesterEntity().getNamaSemester() + "': " + semStatus
+                );
+            }
+        }
+
         registration.setNilai(nilai.toUpperCase());
         return registrasiMKRepository.save(registration);
     }
@@ -186,6 +209,18 @@ public class RegistrasiMKServiceImpl implements RegistrasiMKService {
     @Override
     public void cancelRegistration(Long id) {
         RegistrasiMK registration = getRegistrationById(id);
+
+        // === SEMESTER LIFECYCLE: Batal registrasi hanya boleh saat PRE_SEMESTER ===
+        if (registration.getKelas().getSemesterEntity() != null) {
+            SemesterStatus semStatus = registration.getKelas().getSemesterEntity().getStatus();
+            if (semStatus != SemesterStatus.PRE_SEMESTER) {
+                throw new BadRequestException(
+                    "Pembatalan registrasi hanya bisa dilakukan saat semester berstatus PRE_SEMESTER. "
+                    + "Status semester '" + registration.getKelas().getSemesterEntity().getNamaSemester() + "': " + semStatus
+                );
+            }
+        }
+
         registrasiMKRepository.delete(registration);
     }
 
@@ -205,7 +240,7 @@ public class RegistrasiMKServiceImpl implements RegistrasiMKService {
 
         // Kelompokkan per semester
         Map<Integer, List<RegistrasiMK>> perSemester = registrasi.stream()
-                .collect(Collectors.groupingBy(r -> r.getKelas().getSemester()));
+                .collect(Collectors.groupingBy(r -> r.getKelas().getSemesterKe()));
 
         List<IpkResponse.SemesterDetail> rincian = new ArrayList<>();
         double totalBobot = 0;
@@ -274,7 +309,7 @@ public class RegistrasiMKServiceImpl implements RegistrasiMKService {
 
         List<RegistrasiMK> registrasi = registrasiMKRepository.findByMahasiswaIdAndNilaiIsNotNull(mahasiswaId)
                 .stream()
-                .filter(r -> "APPROVED".equalsIgnoreCase(r.getStatus()) && r.getKelas().getSemester().equals(semester))
+                .filter(r -> "APPROVED".equalsIgnoreCase(r.getStatus()) && r.getKelas().getSemesterKe().equals(semester))
                 .collect(Collectors.toList());
 
         double bobotTotal = 0;

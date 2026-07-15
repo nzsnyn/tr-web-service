@@ -70,6 +70,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/registrasi-mk/**").hasAnyRole("ADMIN", "MAHASISWA")
                 .requestMatchers(HttpMethod.GET, "/api/registrasi-mk/**").authenticated()
 
+                // Semester lifecycle — ADMIN full, others read-only
+                .requestMatchers(HttpMethod.POST, "/api/semester").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/semester/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/semester/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/semester/**").authenticated()
+
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -14,5 +14,8 @@ public interface KelasRepository extends JpaRepository<Kelas, Long> {
 
     // Fitur 4: Deteksi bentrok untuk dosen
     List<Kelas> findByDosenIdAndHari(Long dosenId, Hari hari);
+
+    // Semester lifecycle: ambil semua kelas dalam satu semester
+    List<Kelas> findBySemesterEntityId(Long semesterId);
 }
 

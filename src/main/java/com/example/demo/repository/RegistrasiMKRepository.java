@@ -20,7 +20,10 @@ public interface RegistrasiMKRepository extends JpaRepository<RegistrasiMK, Long
     // Fitur 1: IPK/IPS - ambil semua registrasi mahasiswa yang sudah ada nilai
     List<RegistrasiMK> findByMahasiswaIdAndNilaiIsNotNull(Long mahasiswaId);
 
-    // Fitur 4: Bentrok Jadwal - ambil semua kelas yang diambil mahasiswa
+    // Fitur 1: IPK/IPS — filter per semester entity (untuk IPK per-semester dengan lifecycle)
     List<RegistrasiMK> findByMahasiswaIdAndKelasHari(Long mahasiswaId, com.example.demo.model.Hari hari);
+
+    // Filter registrasi berdasarkan semester entity
+    List<RegistrasiMK> findByKelas_SemesterEntityId(Long semesterId);
 }
 

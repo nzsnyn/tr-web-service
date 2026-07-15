@@ -19,16 +19,20 @@ public class Kelas {
     @Column(name = "nama_kelas", nullable = false)
     private String namaKelas;
 
-    @Column(nullable = false)
-    private Integer semester;
+    /**
+     * Nomor semester (1, 2, 3, ...) — diisi manual atau otomatis dari semesterKe pada entity Semester.
+     * Mapped ke kolom DB asli 'semester' untuk backward compatibility.
+     */
+    @Column(name = "semester", nullable = false)
+    private Integer semesterKe;
 
     @Column(name = "tahun_ajaran", nullable = false)
     private String tahunAjaran;
 
     @Column(nullable = false)
-    private Integer kapasitas; // Fitur 2: Kuota maksimum mahasiswa
+    private Integer kapasitas;
 
-    // Fitur 4: Jadwal & Ruangan (nullable - jadwal bisa diisi belakangan)
+    // Fitur 4: Jadwal & Ruangan
     @Enumerated(EnumType.STRING)
     @Column
     private Hari hari;
@@ -49,4 +53,9 @@ public class Kelas {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "dosen_id", nullable = false)
     private Dosen dosen;
+
+    // Semester lifecycle — nullable agar data lama tetap valid
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "semester_id")
+    private Semester semesterEntity;
 }

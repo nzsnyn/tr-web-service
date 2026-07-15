@@ -1,13 +1,13 @@
 package com.example.demo.service.impl;
 
 import com.example.demo.dto.KelasDTO;
+import com.example.demo.exception.BadRequestException;
 import com.example.demo.exception.ResourceNotFoundException;
-import com.example.demo.model.Dosen;
-import com.example.demo.model.Kelas;
-import com.example.demo.model.MataKuliah;
+import com.example.demo.model.*;
 import com.example.demo.repository.DosenRepository;
 import com.example.demo.repository.KelasRepository;
 import com.example.demo.repository.MataKuliahRepository;
+import com.example.demo.repository.SemesterRepository;
 import com.example.demo.service.KelasService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +20,7 @@ public class KelasServiceImpl implements KelasService {
     private final KelasRepository kelasRepository;
     private final MataKuliahRepository mataKuliahRepository;
     private final DosenRepository dosenRepository;
+    private final SemesterRepository semesterRepository;
 
     @Override
     public Kelas createKelas(KelasDTO kelasDTO) {
@@ -29,9 +30,24 @@ public class KelasServiceImpl implements KelasService {
         Dosen dosen = dosenRepository.findById(kelasDTO.getDosenId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lecturer not found with id: " + kelasDTO.getDosenId()));
 
+        Semester semesterEntity = null;
+        if (kelasDTO.getSemesterId() != null) {
+            semesterEntity = semesterRepository.findById(kelasDTO.getSemesterId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Semester not found with id: " + kelasDTO.getSemesterId()));
+        }
+
+        // semesterKe diambil dari entity Semester jika ada, fallback ke DTO
+        Integer semesterKe = semesterEntity != null
+                ? semesterEntity.getSemesterKe()
+                : kelasDTO.getSemesterKe();
+
+        if (semesterKe == null) {
+            throw new BadRequestException("Semester ke harus diisi, baik via semesterId maupun semesterKe");
+        }
+
         Kelas kelas = Kelas.builder()
                 .namaKelas(kelasDTO.getNamaKelas())
-                .semester(kelasDTO.getSemester())
+                .semesterKe(semesterKe)
                 .tahunAjaran(kelasDTO.getTahunAjaran())
                 .kapasitas(kelasDTO.getKapasitas())
                 .hari(kelasDTO.getHari())
@@ -40,6 +56,7 @@ public class KelasServiceImpl implements KelasService {
                 .ruangan(kelasDTO.getRuangan())
                 .mataKuliah(mataKuliah)
                 .dosen(dosen)
+                .semesterEntity(semesterEntity)
                 .build();
 
         return kelasRepository.save(kelas);
@@ -75,14 +92,42 @@ public class KelasServiceImpl implements KelasService {
     public Kelas updateKelas(Long id, KelasDTO kelasDTO) {
         Kelas kelas = getKelasById(id);
 
+        // Validasi: kelas tidak boleh diubah jika semester terkait sudah AKTIF/POST/SELESAI
+        if (kelas.getSemesterEntity() != null) {
+            SemesterStatus status = kelas.getSemesterEntity().getStatus();
+            if (status == SemesterStatus.AKTIF
+                    || status == SemesterStatus.POST_SEMESTER
+                    || status == SemesterStatus.SELESAI) {
+                throw new BadRequestException(
+                    "Kelas tidak bisa diubah karena semester '"
+                    + kelas.getSemesterEntity().getNamaSemester()
+                    + "' sudah berstatus " + status
+                );
+            }
+        }
+
         MataKuliah mataKuliah = mataKuliahRepository.findById(kelasDTO.getMataKuliahId())
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + kelasDTO.getMataKuliahId()));
 
         Dosen dosen = dosenRepository.findById(kelasDTO.getDosenId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lecturer not found with id: " + kelasDTO.getDosenId()));
 
+        Semester semesterEntity = null;
+        if (kelasDTO.getSemesterId() != null) {
+            semesterEntity = semesterRepository.findById(kelasDTO.getSemesterId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Semester not found with id: " + kelasDTO.getSemesterId()));
+        }
+
+        Integer semesterKe = semesterEntity != null
+                ? semesterEntity.getSemesterKe()
+                : kelasDTO.getSemesterKe();
+
+        if (semesterKe == null) {
+            throw new BadRequestException("Semester ke harus diisi");
+        }
+
         kelas.setNamaKelas(kelasDTO.getNamaKelas());
-        kelas.setSemester(kelasDTO.getSemester());
+        kelas.setSemesterKe(semesterKe);
         kelas.setTahunAjaran(kelasDTO.getTahunAjaran());
         kelas.setKapasitas(kelasDTO.getKapasitas());
         kelas.setHari(kelasDTO.getHari());
@@ -91,6 +136,7 @@ public class KelasServiceImpl implements KelasService {
         kelas.setRuangan(kelasDTO.getRuangan());
         kelas.setMataKuliah(mataKuliah);
         kelas.setDosen(dosen);
+        kelas.setSemesterEntity(semesterEntity);
 
         return kelasRepository.save(kelas);
     }
@@ -98,6 +144,21 @@ public class KelasServiceImpl implements KelasService {
     @Override
     public void deleteKelas(Long id) {
         Kelas kelas = getKelasById(id);
+
+        // Validasi: kelas tidak boleh dihapus jika semester sudah AKTIF/POST/SELESAI
+        if (kelas.getSemesterEntity() != null) {
+            SemesterStatus status = kelas.getSemesterEntity().getStatus();
+            if (status == SemesterStatus.AKTIF
+                    || status == SemesterStatus.POST_SEMESTER
+                    || status == SemesterStatus.SELESAI) {
+                throw new BadRequestException(
+                    "Kelas tidak bisa dihapus karena semester '"
+                    + kelas.getSemesterEntity().getNamaSemester()
+                    + "' sudah berstatus " + status
+                );
+            }
+        }
+
         kelasRepository.delete(kelas);
     }
 }
