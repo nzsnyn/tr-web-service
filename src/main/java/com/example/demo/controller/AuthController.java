@@ -43,6 +43,7 @@ public class AuthController {
                 .token(token)
                 .username(user.getUsername())
                 .role(user.getRole())
+                .status(user.getStatus())
                 .build();
 
         return ResponseEntity.ok(response);
@@ -64,6 +65,7 @@ public class AuthController {
                 .token(token)
                 .username(user.getUsername())
                 .role(user.getRole())
+                .status(user.getStatus())
                 .build();
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);

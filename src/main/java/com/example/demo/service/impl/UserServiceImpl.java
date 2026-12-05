@@ -7,6 +7,7 @@ import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.model.Mahasiswa;
 import com.example.demo.model.Role;
 import com.example.demo.model.User;
+import com.example.demo.model.UserStatus;
 import com.example.demo.repository.MahasiswaRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.UserService;
@@ -40,6 +41,7 @@ public class UserServiceImpl implements UserService {
                 .password(passwordEncoder.encode(userDTO.getPassword()))
                 .email(userDTO.getEmail())
                 .role(userDTO.getRole())
+                .status(userDTO.getStatus() != null ? userDTO.getStatus() : UserStatus.APPROVED)
                 .build();
 
         return userRepository.save(user);
@@ -63,6 +65,7 @@ public class UserServiceImpl implements UserService {
                 .password(passwordEncoder.encode(registerRequest.getPassword()))
                 .email(registerRequest.getEmail())
                 .role(Role.MAHASISWA)
+                .status(UserStatus.PENDING)
                 .build();
         User savedUser = userRepository.save(user);
 
@@ -93,6 +96,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<User> getAllUsers(Pageable pageable) {
         return userRepository.findAll(pageable);
+    }
+
+    @Override
+    public User updateUserStatus(Long id, UserStatus status) {
+        User user = getUserById(id);
+        user.setStatus(status);
+        return userRepository.save(user);
     }
 
     @Override

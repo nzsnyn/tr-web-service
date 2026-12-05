@@ -1,6 +1,7 @@
 package com.example.demo.dto;
 
 import com.example.demo.model.Role;
+import com.example.demo.model.UserStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,4 +25,6 @@ public class UserDTO {
 
     @NotNull(message = "Role must be specified")
     private Role role;
+
+    private UserStatus status;
 }

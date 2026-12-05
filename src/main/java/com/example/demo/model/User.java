@@ -38,6 +38,10 @@ public class User {
     @Column(nullable = false)
     private Role role;
 
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private UserStatus status = UserStatus.PENDING;
+
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime createdAt;
